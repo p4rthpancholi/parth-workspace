@@ -1,0 +1,5 @@
+Andre Jacobovitz Revert with a POV on what do we need to shout from the rooftops by EoH1 “Cx returns at DD just works”
+Andre Jacobovitz: Define product/design principles around unhappy path handling for Dx Returns M2 proposal, so Design can move faster
+Katie Tubbs: Ax to reach out to Fx Eng for help locating payment tables to validate whether in fact 2-3% of Cx are not getting their approved refunds 
+Katie Tubbs Break-out ‘Returns Completion Rate’ btw Dx and Cx
+Parth Pancholi Returns Eng to connect with Eng leads to explore ways to reduce pre-Pedregal eng effort

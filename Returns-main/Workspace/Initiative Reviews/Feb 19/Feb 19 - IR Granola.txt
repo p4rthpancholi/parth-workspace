@@ -1,0 +1,51 @@
+### Returns Product Roadmap & Mid-Year Goals
+
+- By end of June targets for public announcement:
+  - Consumer returns: streamlined “cupcake” experience launched, auto-approval expanded to eliminate receipt uploads
+  - Dasher returns: M1-M3 launched in pilot form with fraud guardrails and merchant decline handling
+- Success metrics discussion:
+  - Current 54% approval rate artificially deflated due to including fraudulent submissions in denominator
+  - Filtering legitimate customers should yield 90%+ approval within 24 hours
+  - Need higher bar than 54% for marketing campaign launch
+- Follow-up: Andre to draft PR announcement for Priya’s review
+
+### Technical Architecture & Resource Challenges
+
+- Legacy vs Petrogal platform dilemma:
+  - 80+ engineering weeks of “throwaway work” building on legacy platform
+  - Backend: 80% throwaway, frontend: less due to some migration potential
+  - Consumer-initiated returns fundamentally different from current alcohol return flow
+- Capacity constraints affecting delivery timelines
+- Action items:
+  - Rohit/Radhika to sidebar on reducing throwaway work
+  - Explore building directly on Petrogal vs legacy acceleration approach
+  - Consider pushing Petrogal team to adjust timelines
+
+### Fraud Prevention & Payment Issues
+
+- Auto-approval expansion to reduce manual review queue:
+  - Currently 81% of returns go through manual fraud team review
+  - 36x volume increase expected would overwhelm current capacity
+  - OCR validation planned to automate legitimate return detection
+- Payment gap identified: 2-3% of approved returns not receiving refunds
+  - Katie working to identify correct payment system owner
+  - James to help connect with payments team
+- Fraud prevention principle: never issue refund without merchant confirmation signal
+
+### Dasher Returns M2 Design Principles
+
+- Core tenet: never put Dashers in position to make judgment calls
+  - Blame rejections on DoorDash system limitations
+  - Blame merchant declines on merchant decisions
+- Photo requirements debate:
+  - Both outside and inside package photos considered for fraud prevention
+  - Balance between fraud protection and user friction
+  - UXR needed to inform approach
+- Yihan’s recommendations:
+  1. Define controversial product/design principles before design review
+  2. Map all unhappy paths and responses for each Dasher action
+- Timeline: Black Friday 2026 scale target, Super Bowl commercial February 2027
+
+---
+
+Chat with meeting transcript: [https://notes.granola.ai/t/16a3c149-41c0-43ff-8e14-73de14ce8a79](https://notes.granola.ai/t/16a3c149-41c0-43ff-8e14-73de14ce8a79)

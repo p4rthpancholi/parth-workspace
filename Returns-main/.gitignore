@@ -1,0 +1,49 @@
+# Secrets & credentials
+.env
+create-jira-ticket.sh
+create-jira-quick.sh
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode build artifacts
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM.zip
+*.dSYM
+build/
+xcuserdata/
+
+# Node / React Native
+node_modules/
+npm-debug.log
+yarn-error.log
+.expo/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Large legacy / sub-repos (these have their own git repos)
+Old/
+dx-returns-prototype/
+cursor-analytics/
+
+# Swift Package Manager dependencies (sub-repos inside PrismWorkspace)
+Returns 101/PrismWorkspace/Packages/
+Returns 101/PrismWorkspace/PrismStarter/
+
+# Claude & editor config
+.claude/
+.cursor/
+
+# Misc
+*.log
+.idea/
