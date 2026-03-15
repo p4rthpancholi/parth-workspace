@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Dx Doorstep Returns — Prototype</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    color: #191919;
+    background: #fff;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { cursor: pointer; font-family: inherit; }
+  input, textarea, select { font-family: inherit; }
+
+  /* ===== DESIGN TOKENS ===== */
+  :root {
+    --red-500: #FF3008;
+    --red-600: #E02B07;
+    --red-50: #FFF5F3;
+    --black: #191919;
+    --gray-600: #4B5563;
+    --gray-500: #6B7280;
+    --gray-400: #9CA3AF;
+    --gray-300: #D1D5DB;
+    --gray-200: #E5E7EB;
+    --gray-100: #F3F4F6;
+    --gray-50: #F9FAFB;
+    --green-500: #10B981;
+    --green-50: #ECFDF5;
+    --white: #FFFFFF;
+    --radius-card: 12px;
+    --radius-btn: 24px;
+    --radius-input: 8px;
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-modal: 0 20px 60px rgba(0,0,0,0.15), 0 4px 20px rgba(0,0,0,0.1);
+    --max-content: 1200px;
+  }
+
+  /* ===== SCREEN NAV (prototype only) ===== */
+  .proto-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: #191919;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .proto-nav-label {
+    color: #9CA3AF;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .proto-nav button {
+    background: #2D2D2D;
+    color: #D1D5DB;
+    border: 1px solid #404040;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .proto-nav button:hover { background: #404040; color: #fff; }
+  .proto-nav button.active { background: var(--red-500); color: #fff; border-color: var(--red-500); }
+
+  /* ===== DOORDASH TOP NAV ===== */
+  .dd-nav {
+    background: #fff;
+    border-bottom: 1px solid var(--gray-200);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 44px;
+    z-index: 100;
+  }
+  .dd-logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--red-500);
+  }
+  .dd-logo svg { width: 24px; height: 24px; }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: calc(100vh - 44px); }
+  .screen.active { display: block; }
+
+  /* ===== TWO-COL LAYOUT (Screens 4, 5) ===== */
+  .returns-layout {
+    display: flex;
+    min-height: calc(100vh - 44px - 65px);
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .returns-illust {
+    flex: 0 0 40%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 60px 40px 60px 0;
+  }
+  .returns-illust-inner {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #FFF5F3 0%, #FFEEE8 50%, #FFE4DB 100%);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .illust-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .illust-person {
+    width: 80px;
+    height: 120px;
+    border-radius: 40px 40px 20px 20px;
+    position: relative;
+  }
+  .illust-person.cx { background: #8B5CF6; }
+  .illust-person.dx { background: var(--red-500); }
+  .illust-person .head {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #FFD4A8;
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .illust-box {
+    width: 50px;
+    height: 40px;
+    background: #F59E0B;
+    border-radius: 6px;
+    border: 2px solid #D97706;
+  }
+  .illust-people {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+  }
+  .illust-door {
+    width: 60px;
+    height: 90px;
+    background: #D97706;
+    border-radius: 8px 8px 0 0;
+    position: relative;
+  }
+  .illust-door::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #F59E0B;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+  }
+  .returns-content {
+    flex: 1;
+    padding: 48px 0 60px 40px;
+    max-width: 520px;
+  }
+
+  /* ===== CLOSE BUTTON ===== */
+  .close-btn {
+    position: absolute;
+    top: 80px;
+    left: 32px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--gray-100);
+    color: var(--black);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .close-btn:hover { background: var(--gray-200); }
+
+  /* ===== BREADCRUMB & BACK ===== */
+  .back-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .back-arrow {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: none;
+    color: var(--black);
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    margin-left: -8px;
+  }
+  .back-arrow:hover { background: var(--gray-100); }
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--gray-500);
+    font-weight: 500;
+  }
+
+  /* ===== HEADINGS ===== */
+  .page-heading {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .page-subheading {
+    font-size: 15px;
+    color: var(--gray-600);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  /* ===== RADIO CARDS (Screen 4) ===== */
+  .method-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .method-card {
+    border: 2px solid var(--gray-300);
+    border-radius: var(--radius-card);
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    position: relative;
+  }
+  .method-card:hover { border-color: var(--gray-400); background: var(--gray-50); }
+  .method-card.selected {
+    border-color: var(--black);
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--black);
+  }
+  .method-card.disabled {
+    border-color: var(--gray-200);
+    background: var(--gray-50);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .method-radio {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--gray-300);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .method-card.selected .method-radio {
+    border-color: var(--black);
+    background: var(--black);
+  }
+  .method-card.selected .method-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .method-card-content { flex: 1; }
+  .method-card-label {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .method-card-sublabel {
+    font-size: 14px;
+    color: var(--gray-500);
+    line-height: 1.4;
+  }
+  .method-card-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  .tag-free { background: var(--green-50); color: var(--green-500); }
+  .tag-fee { background: var(--gray-100); color: var(--gray-600); }
+
+  /* ===== PRIMARY CTA ===== */
+  .cta-primary {
+    width: 100%;
+    padding: 16px;
+    background: var(--red-500);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-btn);
+    font-size: 16px;
+    font-weight: 700;
+    transition: background 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .cta-primary:hover { background: var(--red-600); }
+  .cta-primary:disabled {
+    background: var(--gray-300);
+    cursor: not-allowed;
+  }
+  .cta-primary.loading {
+    position: relative;
+    color: transparent;
+  }
+  .cta-primary.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #fff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    top: 50%;
+    left: 50%;
+    margin: -10px 0 0 -10px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== SECONDARY CTA ===== */
+  .cta-secondary {
+    width: 100%;
+    padding: 16px;
+    background: #fff;
+    color: var(--black);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-btn);
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .cta-secondary:hover { background: var(--gray-50); border-color: var(--gray-400); }
+
+  /* ===== FORM SECTIONS (Screen 5) ===== */
+  .form-section {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .form-section:last-of-type { border-bottom: none; }
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+  }
+  .address-display {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .address-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+  .address-text {
+    flex: 1;
+  }
+  .address-text .street {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .address-text .city {
+    font-size: 14px;
+    color: var(--gray-500);
+  }
+  .edit-link {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red-500);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .edit-link:hover { text-decoration: underline; }
+
+  /* Address edit mode */
+  .address-edit { margin-top: 4px; }
+  .address-input-wrapper {
+    display: flex;
+    align-items: center;
+    border: 2px solid var(--black);
+    border-radius: var(--radius-input);
+    padding: 0 14px;
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+  .address-input-wrapper:focus-within { border-color: var(--red-500); box-shadow: 0 0 0 2px rgba(255,48,8,0.1); }
+  .address-input-icon { font-size: 16px; margin-right: 10px; color: var(--gray-400); flex-shrink: 0; }
+  .address-input {
+    width: 100%;
+    padding: 14px 0;
+    border: none;
+    font-size: 15px;
+    color: var(--black);
+    outline: none;
+    background: transparent;
+  }
+  .address-input::placeholder { color: var(--gray-400); }
+  .address-edit-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .address-save-btn {
+    padding: 10px 24px;
+    background: var(--black);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .address-save-btn:hover { background: #333; }
+  .address-cancel-btn {
+    padding: 10px 24px;
+    background: none;
+    color: var(--gray-600);
+    border: 1px solid var(--gray-300);
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .address-cancel-btn:hover { background: var(--gray-50); border-color: var(--gray-400); }
+
+  /* Google Places autocomplete dropdown overrides */
+  .pac-container {
+    border-radius: 12px !important;
+    border: 1px solid var(--gray-200) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+    margin-top: 4px !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif !important;
+  }
+  .pac-item {
+    padding: 10px 16px !important;
+    font-size: 14px !important;
+    cursor: pointer !important;
+    border-top: 1px solid var(--gray-100) !important;
+    line-height: 1.4 !important;
+  }
+  .pac-item:first-child { border-top: none !important; }
+  .pac-item:hover { background: var(--gray-50) !important; }
+  .pac-item-selected { background: var(--gray-50) !important; }
+  .pac-icon { display: none !important; }
+  .pac-item-query { font-size: 14px !important; font-weight: 600 !important; color: var(--black) !important; }
+  .pac-matched { font-weight: 700 !important; }
+
+  /* ===== TIME SELECTOR ===== */
+  .time-selector {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-input);
+    font-size: 15px;
+    color: var(--black);
+    background: #fff;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236B7280' viewBox='0 0 16 16'%3E%3Cpath d='M4.646 5.646a.5.5 0 01.708 0L8 8.293l2.646-2.647a.5.5 0 01.708.708l-3 3a.5.5 0 01-.708 0l-3-3a.5.5 0 010-.708z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .time-selector:focus { outline: none; border-color: var(--black); box-shadow: 0 0 0 1px var(--black); }
+
+  /* ===== TEXTAREA ===== */
+  .instructions-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-input);
+    font-size: 14px;
+    color: var(--black);
+    resize: vertical;
+    min-height: 60px;
+    transition: border-color 0.2s;
+  }
+  .instructions-input::placeholder { color: var(--gray-400); }
+  .instructions-input:focus { outline: none; border-color: var(--black); box-shadow: 0 0 0 1px var(--black); }
+  .char-count { font-size: 12px; color: var(--gray-400); text-align: right; margin-top: 4px; }
+
+  /* ===== COLLAPSIBLE ===== */
+  .collapsible {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-input);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .collapsible-header {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .collapsible-header:hover { background: var(--gray-50); }
+  .collapsible-chevron {
+    transition: transform 0.2s;
+    color: var(--gray-400);
+  }
+  .collapsible.open .collapsible-chevron { transform: rotate(180deg); }
+  .collapsible-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .collapsible.open .collapsible-body { max-height: 500px; }
+  .collapsible-body-inner { padding: 0 16px 16px; }
+
+  /* ===== ITEM ROW ===== */
+  .item-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+  .item-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .item-info { flex: 1; }
+  .item-name { font-size: 14px; font-weight: 500; }
+  .item-price { font-size: 14px; color: var(--gray-500); }
+
+  /* ===== REFUND SUMMARY ===== */
+  .refund-summary { margin-bottom: 24px; }
+  .refund-summary h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .refund-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  .refund-line.item-line { color: var(--gray-600); }
+  .refund-line .label { display: flex; align-items: center; gap: 4px; }
+  .refund-line .info-icon {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--gray-200);
+    color: var(--gray-500);
+    font-size: 10px;
+    align-items: center;
+    justify-content: center;
+    cursor: help;
+    position: relative;
+  }
+  .refund-line .info-icon .tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--black);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    width: 240px;
+    text-align: center;
+    z-index: 10;
+    line-height: 1.4;
+  }
+  .refund-line .info-icon:hover .tooltip { display: block; }
+  .refund-divider {
+    height: 1px;
+    background: var(--gray-200);
+    margin: 8px 0;
+  }
+  .refund-line.total {
+    font-weight: 700;
+    font-size: 16px;
+    padding: 8px 0;
+  }
+  .refund-line.fee .amount { color: var(--red-500); }
+  .refund-method {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    font-size: 14px;
+    color: var(--gray-600);
+  }
+  .card-icon {
+    width: 32px;
+    height: 20px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #EB001B 50%, #F79E1B 50%);
+    flex-shrink: 0;
+  }
+  .refund-disclosure {
+    font-size: 13px;
+    color: var(--gray-500);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  /* ===== TRACKING PAGE (Screen 6) ===== */
+  .tracking-layout {
+    display: flex;
+    height: calc(100vh - 44px - 65px);
+  }
+  .tracking-map {
+    flex: 1;
+    background: #E8F0FE;
+    position: relative;
+    overflow: hidden;
+  }
+  .map-placeholder {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  /* Simulated map with CSS */
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #dce6f0 1px, transparent 1px),
+      linear-gradient(#dce6f0 1px, transparent 1px);
+    background-size: 60px 60px;
+    background-color: #EEF2F7;
+  }
+  .map-road {
+    position: absolute;
+    background: #fff;
+    border: 1px solid #d4dce6;
+  }
+  .map-road.h {
+    height: 16px;
+    left: 0;
+    right: 0;
+  }
+  .map-road.v {
+    width: 16px;
+    top: 0;
+    bottom: 0;
+  }
+  .map-road.h1 { top: 30%; }
+  .map-road.h2 { top: 55%; }
+  .map-road.h3 { top: 80%; }
+  .map-road.v1 { left: 25%; }
+  .map-road.v2 { left: 50%; }
+  .map-road.v3 { left: 75%; }
+  .map-label {
+    position: absolute;
+    font-size: 10px;
+    color: var(--gray-400);
+    font-weight: 500;
+  }
+  .map-label.l1 { top: calc(30% - 20px); left: calc(25% + 10px); }
+  .map-label.l2 { top: calc(55% - 20px); left: calc(50% + 10px); }
+  .map-label.l3 { top: calc(80% - 20px); left: calc(75% + 10px); }
+
+  /* Map markers */
+  .map-marker {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .marker-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    border: 3px solid #fff;
+  }
+  .marker-icon.customer { background: var(--black); color: #fff; }
+  .marker-icon.store { background: var(--red-500); color: #fff; }
+  .marker-icon.dasher {
+    background: #fff;
+    color: var(--black);
+    animation: dasher-pulse 2s ease-in-out infinite;
+  }
+  @keyframes dasher-pulse {
+    0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    50% { box-shadow: 0 2px 16px rgba(255,48,8,0.4); }
+  }
+  .marker-label {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--black);
+    background: #fff;
+    padding: 2px 8px;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    white-space: nowrap;
+  }
+
+  /* Route line */
+  .route-line {
+    position: absolute;
+    z-index: 2;
+  }
+  .route-line svg { width: 100%; height: 100%; }
+
+  /* Tracking sidebar */
+  .tracking-sidebar {
+    width: 420px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    border-left: 1px solid var(--gray-200);
+    padding: 32px 28px;
+  }
+  .tracking-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .badge-active { background: var(--red-50); color: var(--red-500); }
+  .badge-complete { background: var(--green-50); color: var(--green-500); }
+  .tracking-heading {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .tracking-subtext {
+    font-size: 14px;
+    color: var(--gray-500);
+    margin-bottom: 24px;
+  }
+
+  /* Dasher card */
+  .dasher-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: var(--gray-50);
+    border-radius: var(--radius-card);
+    margin-bottom: 24px;
+  }
+  .dasher-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF6B35, #FF3008);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .dasher-info { flex: 1; }
+  .dasher-name { font-size: 15px; font-weight: 600; }
+  .dasher-role { font-size: 13px; color: var(--gray-500); }
+  .dasher-actions { display: flex; gap: 8px; }
+  .dasher-action-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--gray-300);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .dasher-action-btn:hover { background: var(--gray-100); border-color: var(--gray-400); }
+
+  /* Progress stepper */
+  .progress-stepper { margin-bottom: 24px; }
+  .progress-stepper h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    position: relative;
+    padding-bottom: 20px;
+  }
+  .step:last-child { padding-bottom: 0; }
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 26px;
+    bottom: 0;
+    width: 2px;
+    background: var(--gray-200);
+  }
+  .step:last-child::before { display: none; }
+  .step.completed::before { background: var(--green-500); }
+  .step-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    z-index: 1;
+  }
+  .step.completed .step-dot {
+    background: var(--green-500);
+    color: #fff;
+  }
+  .step.current .step-dot {
+    background: var(--black);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(25,25,25,0.15);
+  }
+  .step.future .step-dot {
+    background: #fff;
+    border: 2px solid var(--gray-300);
+    color: var(--gray-300);
+  }
+  .step-content { flex: 1; padding-top: 2px; }
+  .step-label { font-size: 14px; font-weight: 500; }
+  .step.completed .step-label { color: var(--gray-500); }
+  .step.future .step-label { color: var(--gray-400); }
+  .step-time { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+
+  /* Address in tracking */
+  .tracking-address {
+    padding: 16px 0;
+    border-top: 1px solid var(--gray-200);
+    margin-bottom: 8px;
+  }
+  .tracking-address .section-label { margin-bottom: 6px; }
+  .tracking-address .addr { font-size: 14px; color: var(--gray-600); }
+
+  /* Help section */
+  .help-section {
+    border-top: 1px solid var(--gray-200);
+    padding-top: 20px;
+    margin-top: 8px;
+  }
+  .help-section h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .help-links { display: flex; gap: 12px; }
+  .help-link {
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .help-link.cancel { background: var(--red-50); color: var(--red-500); }
+  .help-link.cancel:hover { background: #FFE4DB; }
+  .help-link.support { background: var(--gray-100); color: var(--gray-600); }
+  .help-link.support:hover { background: var(--gray-200); }
+
+  /* ===== ORDER DETAILS (Screen 7) ===== */
+  .order-details-layout {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+  .order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+  .order-header h1 { font-size: 24px; font-weight: 700; }
+  .order-header .date { font-size: 14px; color: var(--gray-500); margin-top: 4px; }
+  .store-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #003B73;
+    color: #FFD700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  /* Progress bar */
+  .order-progress {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .progress-dot-order {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+    z-index: 1;
+  }
+  .progress-line {
+    flex: 1;
+    height: 3px;
+    background: var(--black);
+  }
+  .order-progress-label {
+    font-size: 14px;
+    color: var(--gray-500);
+    margin-bottom: 20px;
+  }
+
+  /* Return banner */
+  .return-banner {
+    padding: 20px;
+    border-radius: var(--radius-card);
+    margin-bottom: 24px;
+  }
+  .return-banner.complete {
+    background: var(--green-50);
+    border: 1px solid #A7F3D0;
+  }
+  .return-banner.in-progress {
+    background: var(--red-50);
+    border: 1px solid #FECACA;
+  }
+  .return-banner h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .return-banner.complete h3 { color: #065F46; }
+  .return-banner.in-progress h3 { color: var(--red-600); }
+  .return-banner p {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .return-banner.complete p { color: #047857; }
+  .return-banner.in-progress p { color: #B91C1C; }
+  .return-banner .banner-cta {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .return-banner.complete .banner-cta {
+    background: #065F46;
+    color: #fff;
+  }
+  .return-banner.complete .banner-cta:hover { background: #064E3B; }
+  .return-banner.in-progress .banner-cta {
+    background: var(--red-500);
+    color: #fff;
+  }
+  .return-banner.in-progress .banner-cta:hover { background: var(--red-600); }
+
+  /* Timeline */
+  .return-timeline {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .return-timeline h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .timeline-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 16px;
+    position: relative;
+  }
+  .timeline-step:last-child { padding-bottom: 0; }
+  .timeline-step::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background: var(--green-500);
+  }
+  .timeline-step:last-child::before { display: none; }
+  .timeline-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--green-500);
+    flex-shrink: 0;
+    margin-top: 2px;
+    z-index: 1;
+  }
+  .timeline-content { flex: 1; }
+  .timeline-label { font-size: 14px; font-weight: 500; }
+  .timeline-time { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+
+  /* Order price breakdown */
+  .price-breakdown {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .price-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 14px;
+  }
+  .price-line.strikethrough .original {
+    text-decoration: line-through;
+    color: var(--gray-400);
+    margin-right: 8px;
+  }
+  .price-line.total {
+    font-weight: 700;
+    font-size: 15px;
+    padding-top: 8px;
+    border-top: 1px solid var(--gray-200);
+    margin-top: 8px;
+  }
+  .price-line.refund { color: var(--green-500); font-weight: 600; }
+  .price-line.fee { color: var(--gray-600); }
+
+  /* Refund card */
+  .refund-card {
+    background: var(--gray-50);
+    border-radius: var(--radius-card);
+    padding: 20px;
+    margin: 24px 0;
+  }
+  .refund-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+  .refund-card-line {
+    font-size: 14px;
+    padding: 3px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .refund-card-line strong { font-weight: 600; }
+
+  /* ===== MODAL (Screen 8) ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: var(--shadow-modal);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--gray-100);
+    color: var(--gray-600);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: var(--gray-200); }
+  .modal h2 { font-size: 22px; font-weight: 700; margin-bottom: 12px; padding-right: 32px; }
+  .modal p { font-size: 15px; color: var(--gray-600); line-height: 1.6; margin-bottom: 24px; }
+  .modal .cta-primary { margin-bottom: 12px; }
+  .modal .keep-link {
+    display: block;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gray-600);
+    cursor: pointer;
+    padding: 12px;
+    border-radius: var(--radius-btn);
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    width: 100%;
+  }
+  .modal .keep-link:hover { background: var(--gray-100); color: var(--black); }
+
+  /* ===== ITEM SELECTION CARDS ===== */
+  .item-select-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .item-select-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-card);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .item-select-card:hover { background: var(--gray-50); border-color: var(--gray-300); }
+  .item-select-card.selected { border-color: var(--black); background: #fff; }
+  .item-checkbox {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--gray-300);
+    transition: color 0.2s;
+  }
+  .item-select-card.selected .item-checkbox { color: var(--black); }
+  .check-svg { width: 22px; height: 22px; }
+  .item-select-card.selected .check-svg {
+    background: var(--black);
+    border-radius: 4px;
+  }
+  .item-select-card.selected .check-svg rect { stroke: var(--black); }
+  .item-select-card.selected .item-checkbox::after {
+    content: '✓';
+    position: absolute;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    margin-left: 4px;
+    margin-top: -20px;
+  }
+  .item-checkbox { position: relative; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .proto-nav { padding: 8px 12px; }
+    .proto-nav-label { display: none; }
+    .proto-nav button { padding: 5px 10px; font-size: 11px; }
+    .dd-nav { padding: 12px 16px; top: 40px; }
+    .returns-layout {
+      flex-direction: column;
+      padding: 0 16px;
+    }
+    .returns-illust {
+      flex: none;
+      padding: 24px 0 0;
+    }
+    .returns-illust-inner {
+      max-width: 200px;
+      height: 160px;
+    }
+    .returns-content {
+      padding: 24px 0 100px;
+      max-width: 100%;
+    }
+    .page-heading { font-size: 24px; }
+    .tracking-layout { flex-direction: column; height: auto; min-height: calc(100vh - 44px - 57px); }
+    .tracking-map { height: 40vh; min-height: 250px; flex: none; }
+    .tracking-sidebar { width: 100%; border-left: none; border-top: 1px solid var(--gray-200); padding: 24px 16px; }
+    .order-details-layout { padding: 24px 16px 60px; }
+
+    /* Sticky CTA on mobile */
+    .mobile-sticky-cta {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px;
+      background: #fff;
+      border-top: 1px solid var(--gray-200);
+      z-index: 50;
+    }
+  }
+  @media (min-width: 769px) {
+    .mobile-sticky-cta { display: contents; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ===== PROTOTYPE NAV ===== -->
+<div class="proto-nav">
+  <span class="proto-nav-label">Screens</span>
+  <button class="active" onclick="showScreen('screen4')">4. Method Selection</button>
+  <button onclick="showScreen('screenItems')">4b. Item Selection</button>
+  <button onclick="showScreen('screenInstore')">4c. In-Store Summary</button>
+  <button onclick="showScreen('screen5')">5. Dx Checkout</button>
+  <button onclick="showScreen('screen6')">6. Tracking</button>
+  <button onclick="showScreen('screen7')">7. Order Complete</button>
+  <button onclick="showScreen('screen8')">8. Cancel Modal</button>
+</div>
+
+<!-- ========================================= -->
+<!-- SCREEN 4: RETURN METHOD SELECTION         -->
+<!-- ========================================= -->
+<div id="screen4" class="screen active">
+  <nav class="dd-nav">
+    <div class="dd-logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.071 8.409a6.09 6.09 0 0 0-5.396-3.228H.584A.589.589 0 0 0 .17 6.184L8.19 22.097a2.56 2.56 0 0 0 4.29.143l.001-.001 10.3-12.47a6.066 6.066 0 0 0 .29-1.36z"/></svg>
+      DOORDASH
+    </div>
+  </nav>
+
+  <div class="returns-layout">
+    <div class="returns-illust">
+      <div class="returns-illust-inner">
+        <div class="illust-scene">
+          <div class="illust-people">
+            <div style="text-align:center">
+              <div class="illust-person cx" style="width:60px;height:90px;border-radius:30px 30px 15px 15px">
+                <div class="head" style="width:28px;height:28px;top:-14px"></div>
+              </div>
+            </div>
+            <div class="illust-box"></div>
+            <div style="text-align:center">
+              <div class="illust-person dx" style="width:60px;height:90px;border-radius:30px 30px 15px 15px">
+                <div class="head" style="width:28px;height:28px;top:-14px"></div>
+              </div>
+            </div>
+          </div>
+          <div class="illust-door"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="returns-content">
+      <div class="back-row">
+        <button class="back-arrow" aria-label="Go back">&#8592;</button>
+        <span class="breadcrumb">Return items</span>
+      </div>
+
+      <h1 class="page-heading">How would you like to return your items?</h1>
+      <p class="page-subheading">Choose a return method for your Best Buy order.</p>
+
+      <div class="method-cards">
+        <div class="method-card selected" onclick="selectMethod(this)" data-method="instore">
+          <div class="method-radio"></div>
+          <div class="method-card-content">
+            <div class="method-card-label">Return in store <span class="method-card-tag tag-free">Free</span></div>
+            <div class="method-card-sublabel">Drop off at any Best Buy location</div>
+          </div>
+        </div>
+
+        <div class="method-card" onclick="selectMethod(this)" data-method="dasher">
+          <div class="method-radio"></div>
+          <div class="method-card-content">
+            <div class="method-card-label">Dasher pick-up <span class="method-card-tag tag-fee">$4.99</span></div>
+            <div class="method-card-sublabel">A Dasher picks up from your door and returns to store on your behalf</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-sticky-cta">
+        <button class="cta-primary" onclick="goToItemSelection()">Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- SCREEN 4b: ITEM SELECTION                 -->
+<!-- ========================================= -->
+<div id="screenItems" class="screen">
+  <nav class="dd-nav">
+    <div class="dd-logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.071 8.409a6.09 6.09 0 0 0-5.396-3.228H.584A.589.589 0 0 0 .17 6.184L8.19 22.097a2.56 2.56 0 0 0 4.29.143l.001-.001 10.3-12.47a6.066 6.066 0 0 0 .29-1.36z"/></svg>
+      DOORDASH
+    </div>
+  </nav>
+
+  <div class="returns-layout">
+    <div class="returns-illust">
+      <div class="returns-illust-inner">
+        <div class="illust-scene">
+          <div class="illust-people">
+            <div style="text-align:center">
+              <div class="illust-person cx" style="width:60px;height:90px;border-radius:30px 30px 15px 15px">
+                <div class="head" style="width:28px;height:28px;top:-14px"></div>
+              </div>
+            </div>
+            <div class="illust-box"></div>
+            <div style="text-align:center">
+              <div class="illust-person dx" style="width:60px;height:90px;border-radius:30px 30px 15px 15px">
+                <div class="head" style="width:28px;height:28px;top:-14px"></div>
+              </div>
+            </div>
+          </div>
+          <div class="illust-door"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="returns-content">
+      <div class="back-row">
+        <button class="back-arrow" onclick="showScreen('screen4')" aria-label="Go back">&#8592;</button>
+        <span class="breadcrumb">Return items</span>
+      </div>
+
+      <h1 class="page-heading">Which items do you want to return?</h1>
+      <p class="page-subheading" id="itemSelectionSubtext">You can return your items at any nearby Best Buy</p>
+
+      <!-- Return policy disclosure -->
+      <div style="background:var(--gray-50);border-radius:8px;padding:12px 16px;margin-bottom:24px;font-size:13px;color:var(--gray-600);line-height:1.5">
+        You can return these items by <strong>Mar 30, 2026</strong>. Items must be unused and in original packaging, with all accessories included. <a href="#" style="color:var(--red-500);font-weight:600">Return policy</a>
+      </div>
+
+      <!-- Item checkboxes -->
+      <div class="item-select-list">
+        <label class="item-select-card" onclick="toggleItemSelect(this)" data-item-name="1x Acer - Chromebook 315 - 15.6&quot; Full HD Laptop - Intel Celeron N4500 - 4GB LPDDR4X - 64GB eMMC - Protective Sleeve - Silver" data-item-price="149.00" data-item-icon="&#x1F4BB;">
+          <div class="item-checkbox">
+            <svg class="check-svg" viewBox="0 0 16 16" fill="none"><rect x="0.5" y="0.5" width="15" height="15" rx="3.5" stroke="currentColor"/></svg>
+          </div>
+          <div class="item-img">&#x1F4BB;</div>
+          <div class="item-info" style="flex:1">
+            <div class="item-name">1x Acer - Chromebook 315 - 15.6" Full HD Laptop - Intel Celeron N4500 - 4GB LPDDR4X - 64GB eMMC - Protective Sleeve - Silver</div>
+            <div class="item-price">$149.00</div>
+          </div>
+        </label>
+
+        <label class="item-select-card" onclick="toggleItemSelect(this)" data-item-name="1x Apple Silver AirTag" data-item-price="25.99" data-item-icon="&#x1F50B;">
+          <div class="item-checkbox">
+            <svg class="check-svg" viewBox="0 0 16 16" fill="none"><rect x="0.5" y="0.5" width="15" height="15" rx="3.5" stroke="currentColor"/></svg>
+          </div>
+          <div class="item-img">&#x1F50B;</div>
+          <div class="item-info" style="flex:1">
+            <div class="item-name">1x Apple Silver AirTag</div>
+            <div class="item-price">$25.99</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="mobile-sticky-cta">
+        <button class="cta-primary" id="itemSubmitBtn" disabled onclick="goToCheckout()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- SCREEN 4c: IN-STORE RETURN SUMMARY        -->
+<!-- ========================================= -->
+<div id="screenInstore" class="screen">
+  <nav class="dd-nav">
+    <div class="dd-logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.071 8.409a6.09 6.09 0 0 0-5.396-3.228H.584A.589.589 0 0 0 .17 6.184L8.19 22.097a2.56 2.56 0 0 0 4.29.143l.001-.001 10.3-12.47a6.066 6.066 0 0 0 .29-1.36z"/></svg>
+      DOORDASH
+    </div>
+  </nav>
+
+  <div class="returns-layout">
+    <div class="returns-illust">
+      <div class="returns-illust-inner">
+        <div class="illust-scene">
+          <div class="illust-people">
+            <div style="text-align:center">
+              <div class="illust-person cx" style="width:60px;height:90px;border-radius:30px 30px 15px 15px">
+                <div class="head" style="width:28px;height:28px;top:-14px"></div>
+              </div>
+            </div>
+            <div class="illust-box"></div>
+            <div style="text-align:center">
+              <div class="illust-person dx" style="width:60px;height:90px;border-radius:30px 30px 15px 15px">
+                <div class="head" style="width:28px;height:28px;top:-14px"></div>
+              </div>
+            </div>
+          </div>
+          <div class="illust-door"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="returns-content">
+      <div class="back-row">
+        <button class="back-arrow" onclick="showScreen('screenItems')" aria-label="Go back">&#8592;</button>
+        <span class="breadcrumb">Return items</span>
+      </div>
+
+      <h1 class="page-heading">Return Summary</h1>
+      <p class="page-subheading">Return at any Best Buy by March 30, 2026</p>
+
+      <!-- Return policy link -->
+      <a href="#" style="font-size:13px;color:var(--red-500);font-weight:600;display:block;margin-bottom:24px">Return policy</a>
+
+      <!-- Step 1: Barcode -->
+      <div class="form-section">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:24px;height:24px;border-radius:50%;background:var(--black);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">1</div>
+          <span style="font-size:15px;font-weight:600">Show barcode to a store employee</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-500);margin-bottom:16px">If you have the paper receipt, bring it.</p>
+        <!-- Barcode -->
+        <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:12px;padding:20px;text-align:center;margin-bottom:16px">
+          <div style="display:flex;justify-content:center;gap:1px;margin-bottom:8px">
+            <div style="width:2px;height:50px;background:#000"></div><div style="width:1px;height:50px;background:#000"></div><div style="width:3px;height:50px;background:#fff"></div><div style="width:1px;height:50px;background:#000"></div><div style="width:2px;height:50px;background:#000"></div><div style="width:2px;height:50px;background:#fff"></div><div style="width:1px;height:50px;background:#000"></div><div style="width:3px;height:50px;background:#000"></div><div style="width:1px;height:50px;background:#fff"></div><div style="width:2px;height:50px;background:#000"></div><div style="width:1px;height:50px;background:#fff"></div><div style="width:3px;height:50px;background:#000"></div><div style="width:2px;height:50px;background:#fff"></div><div style="width:1px;height:50px;background:#000"></div><div style="width:2px;height:50px;background:#000"></div><div style="width:1px;height:50px;background:#fff"></div><div style="width:3px;height:50px;background:#000"></div><div style="width:1px;height:50px;background:#000"></div><div style="width:2px;height:50px;background:#fff"></div><div style="width:2px;height:50px;background:#000"></div><div style="width:1px;height:50px;background:#fff"></div><div style="width:3px;height:50px;background:#000"></div><div style="width:1px;height:50px;background:#000"></div><div style="width:2px;height:50px;background:#fff"></div><div style="width:1px;height:50px;background:#000"></div><div style="width:3px;height:50px;background:#000"></div><div style="width:2px;height:50px;background:#fff"></div><div style="width:1px;height:50px;background:#000"></div><div style="width:2px;height:50px;background:#000"></div>
+          </div>
+          <div style="font-size:11px;color:var(--gray-500);letter-spacing:2px;font-family:monospace">0100004194387591559260968829822B2</div>
+        </div>
+        <button class="cta-primary" style="margin-bottom:8px">Barcode has been scanned</button>
+        <p style="text-align:center;font-size:13px;color:var(--gray-500);cursor:pointer">Show photo of the receipt instead</p>
+      </div>
+
+      <!-- Step 2: Upload receipt -->
+      <div class="form-section" style="opacity:0.5">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--gray-300);color:var(--gray-400);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">2</div>
+          <span style="font-size:15px;font-weight:500;color:var(--gray-400)">Upload photo of return receipt</span>
+        </div>
+      </div>
+
+      <!-- Step 3: Initiate refund -->
+      <div class="form-section" style="opacity:0.5;border-bottom:none">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--gray-300);color:var(--gray-400);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">3</div>
+          <span style="font-size:15px;font-weight:500;color:var(--gray-400)">Initiate refund request</span>
+        </div>
+      </div>
+
+      <!-- Items for return -->
+      <div style="margin-top:8px;margin-bottom:24px">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:12px">Items for return</h3>
+        <div id="instoreItemsList"></div>
+      </div>
+
+      <!-- Refund summary -->
+      <div class="refund-summary">
+        <h3>Refund summary</h3>
+        <div id="instoreRefundItems"></div>
+        <div class="refund-divider"></div>
+        <div class="refund-line">
+          <span class="label">Subtotal</span>
+          <span class="amount" id="instoreSubtotal">$0.00</span>
+        </div>
+        <div class="refund-line">
+          <span class="label">Tax refund</span>
+          <span class="amount" id="instoreTax">$0.00</span>
+        </div>
+        <div class="refund-divider"></div>
+        <div class="refund-line total">
+          <span class="label">Total refund</span>
+          <span class="amount" id="instoreTotal">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Refund method -->
+      <div class="refund-method">
+        <div class="card-icon"></div>
+        <span>Refund to: MasterCard ····6215</span>
+      </div>
+
+      <p class="refund-disclosure">If your return is accepted by the store, it can take up to 4 days for the refund to process.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- SCREEN 5: DX PICKUP CHECKOUT              -->
+<!-- ========================================= -->
+<div id="screen5" class="screen">
+  <nav class="dd-nav">
+    <div class="dd-logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.071 8.409a6.09 6.09 0 0 0-5.396-3.228H.584A.589.589 0 0 0 .17 6.184L8.19 22.097a2.56 2.56 0 0 0 4.29.143l.001-.001 10.3-12.47a6.066 6.066 0 0 0 .29-1.36z"/></svg>
+      DOORDASH
+    </div>
+  </nav>
+
+  <div class="returns-layout">
+    <div class="returns-illust">
+      <div class="returns-illust-inner">
+        <div class="illust-scene">
+          <div class="illust-people">
+            <div style="text-align:center">
+              <div class="illust-person cx" style="width:60px;height:90px;border-radius:30px 30px 15px 15px">
+                <div class="head" style="width:28px;height:28px;top:-14px"></div>
+              </div>
+            </div>
+            <div class="illust-box"></div>
+            <div style="text-align:center">
+              <div class="illust-person dx" style="width:60px;height:90px;border-radius:30px 30px 15px 15px">
+                <div class="head" style="width:28px;height:28px;top:-14px"></div>
+              </div>
+            </div>
+          </div>
+          <div class="illust-door"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="returns-content">
+      <div class="back-row">
+        <button class="back-arrow" onclick="navigateTo('screenItems')" aria-label="Go back">&#8592;</button>
+        <span class="breadcrumb">Return items</span>
+      </div>
+
+      <h1 class="page-heading">Dasher pick-up</h1>
+      <p class="page-subheading">A Dasher will pick up your items and return them to Best Buy on your behalf.</p>
+
+      <!-- Address -->
+      <div class="form-section">
+        <div class="section-label">Pickup address</div>
+
+        <!-- Display mode -->
+        <div class="address-display" id="addressDisplay">
+          <div class="address-icon">&#x1F4CD;</div>
+          <div class="address-text">
+            <div class="street" id="addressStreet">176 Huron St</div>
+            <div class="city" id="addressCity">Brooklyn, NY 11222</div>
+          </div>
+          <span class="edit-link" onclick="openAddressEdit()">Edit</span>
+        </div>
+
+        <!-- Edit mode -->
+        <div class="address-edit" id="addressEdit" style="display:none">
+          <div class="address-input-wrapper">
+            <div class="address-input-icon">&#x1F50D;</div>
+            <input type="text" id="addressAutocomplete" class="address-input" placeholder="Search for an address..." autocomplete="off" />
+          </div>
+          <div class="address-edit-actions">
+            <button class="address-save-btn" onclick="saveAddress()">Save</button>
+            <button class="address-cancel-btn" onclick="cancelAddressEdit()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time -->
+      <div class="form-section">
+        <div class="section-label">Pickup time</div>
+        <select class="time-selector">
+          <option>ASAP (25–40 min)</option>
+          <option>Today, 3:00 PM – 3:30 PM</option>
+          <option>Today, 3:30 PM – 4:00 PM</option>
+          <option>Today, 4:00 PM – 4:30 PM</option>
+          <option>Tomorrow, 10:00 AM – 10:30 AM</option>
+          <option>Tomorrow, 10:30 AM – 11:00 AM</option>
+        </select>
+      </div>
+
+      <!-- Instructions -->
+      <div class="form-section">
+        <div class="section-label">Pickup instructions (optional)</div>
+        <textarea class="instructions-input" placeholder="Add instructions for Dasher..." maxlength="180" oninput="updateCharCount(this)"></textarea>
+        <div class="char-count"><span id="charCount">0</span>/180</div>
+      </div>
+
+      <!-- Items collapsible -->
+      <div class="collapsible" onclick="toggleCollapsible(this)">
+        <div class="collapsible-header">
+          <span id="dxItemsHeader">Items for return (0 items)</span>
+          <span class="collapsible-chevron">&#9662;</span>
+        </div>
+        <div class="collapsible-body">
+          <div class="collapsible-body-inner" id="dxItemsList"></div>
+        </div>
+      </div>
+
+      <!-- Refund summary -->
+      <div class="refund-summary">
+        <h3>Refund summary</h3>
+        <div id="dxRefundItems"></div>
+        <div class="refund-divider"></div>
+        <div class="refund-line">
+          <span class="label">Subtotal</span>
+          <span class="amount" id="dxSubtotal">$0.00</span>
+        </div>
+        <div class="refund-line">
+          <span class="label">Tax refund</span>
+          <span class="amount" id="dxTax">$0.00</span>
+        </div>
+        <div class="refund-line fee">
+          <span class="label">
+            Pickup fee
+            <span class="info-icon">i
+              <span class="tooltip">This fee covers the Dasher picking up your item and returning it to the store.</span>
+            </span>
+          </span>
+          <span class="amount">–$4.99</span>
+        </div>
+        <div class="refund-divider"></div>
+        <div class="refund-line total">
+          <span class="label">Total refund</span>
+          <span class="amount" id="dxTotal">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Refund method -->
+      <div class="refund-method">
+        <div class="card-icon"></div>
+        <span>Refund to: MasterCard ····6215</span>
+      </div>
+
+      <p class="refund-disclosure">If your return is accepted by the store, it can take up to 4 days for the refund to process.</p>
+
+      <div class="mobile-sticky-cta">
+        <button class="cta-primary" id="submitBtn" onclick="submitReturn()">Submit return</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- SCREEN 6: DX RETURN TRACKING              -->
+<!-- ========================================= -->
+<div id="screen6" class="screen">
+  <nav class="dd-nav">
+    <div class="dd-logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.071 8.409a6.09 6.09 0 0 0-5.396-3.228H.584A.589.589 0 0 0 .17 6.184L8.19 22.097a2.56 2.56 0 0 0 4.29.143l.001-.001 10.3-12.47a6.066 6.066 0 0 0 .29-1.36z"/></svg>
+      DOORDASH
+    </div>
+  </nav>
+
+  <div class="tracking-layout">
+    <!-- Map -->
+    <div class="tracking-map">
+      <div class="map-placeholder">
+        <div class="map-grid"></div>
+        <div class="map-road h h1"></div>
+        <div class="map-road h h2"></div>
+        <div class="map-road h h3"></div>
+        <div class="map-road v v1"></div>
+        <div class="map-road v v2"></div>
+        <div class="map-road v v3"></div>
+        <div class="map-label l1">Huron St</div>
+        <div class="map-label l2">Bedford Ave</div>
+        <div class="map-label l3">Metropolitan Ave</div>
+
+        <!-- Dasher marker (animated position) -->
+        <div class="map-marker" style="left: 38%; top: 42%;" id="dasherMarker">
+          <div class="marker-icon dasher">&#x1F697;</div>
+          <div class="marker-label">Brian M.</div>
+        </div>
+
+        <!-- Customer marker -->
+        <div class="map-marker" style="left: 22%; top: 28%;">
+          <div class="marker-icon customer">&#x1F3E0;</div>
+          <div class="marker-label">Your location</div>
+        </div>
+
+        <!-- Store marker -->
+        <div class="map-marker" style="left: 72%; top: 78%;">
+          <div class="marker-icon store">&#x1F3EA;</div>
+          <div class="marker-label">Best Buy</div>
+        </div>
+
+        <!-- Route line (SVG) -->
+        <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:1" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M 24 30 Q 30 30 38 44" stroke="#FF3008" stroke-width="0.5" fill="none" stroke-dasharray="1.5,1" opacity="0.6"/>
+          <path d="M 38 44 Q 50 55 74 80" stroke="#FF3008" stroke-width="0.5" fill="none" stroke-dasharray="1.5,1" opacity="0.3"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="tracking-sidebar">
+      <div class="tracking-status-badge badge-active">
+        <span>&#x25CF;</span> Live
+      </div>
+
+      <h2 class="tracking-heading">Dasher is heading to you</h2>
+      <p class="tracking-subtext">Arriving in 12–18 min</p>
+
+      <!-- Dasher card -->
+      <div class="dasher-card">
+        <div class="dasher-avatar">B</div>
+        <div class="dasher-info">
+          <div class="dasher-name">Brian M.</div>
+          <div class="dasher-role">Your Dasher</div>
+        </div>
+        <div class="dasher-actions">
+          <button class="dasher-action-btn" title="Call Dasher">&#x1F4DE;</button>
+          <button class="dasher-action-btn" title="Text Dasher">&#x1F4AC;</button>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="tracking-address">
+        <div class="section-label">Pickup address</div>
+        <div class="addr">176 Huron St, Brooklyn, NY 11222</div>
+      </div>
+
+      <!-- Progress stepper -->
+      <div class="progress-stepper">
+        <h4>Return progress</h4>
+        <div class="step completed">
+          <div class="step-dot">&#10003;</div>
+          <div class="step-content">
+            <div class="step-label">Pickup confirmed</div>
+            <div class="step-time">2:28 PM</div>
+          </div>
+        </div>
+        <div class="step current">
+          <div class="step-dot">&#x25CF;</div>
+          <div class="step-content">
+            <div class="step-label">Dasher heading to you</div>
+            <div class="step-time">2:35 PM</div>
+          </div>
+        </div>
+        <div class="step future">
+          <div class="step-dot"></div>
+          <div class="step-content">
+            <div class="step-label">Dasher picks up items</div>
+          </div>
+        </div>
+        <div class="step future">
+          <div class="step-dot"></div>
+          <div class="step-content">
+            <div class="step-label">Heading to Best Buy</div>
+          </div>
+        </div>
+        <div class="step future">
+          <div class="step-dot"></div>
+          <div class="step-content">
+            <div class="step-label">Return complete</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div class="collapsible" onclick="toggleCollapsible(this)">
+        <div class="collapsible-header">
+          <span id="trackingItemsHeader">Items being returned (0 items)</span>
+          <span class="collapsible-chevron">&#9662;</span>
+        </div>
+        <div class="collapsible-body">
+          <div class="collapsible-body-inner" id="trackingItemsList"></div>
+        </div>
+      </div>
+
+      <!-- Help -->
+      <div class="help-section">
+        <h4>Need help?</h4>
+        <div class="help-links">
+          <button class="help-link cancel" onclick="openModal('trackingCancelModal')">Cancel return</button>
+          <button class="help-link support">Get help</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cancel Modal (embedded in Screen 6) -->
+  <div class="modal-overlay" id="trackingCancelModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('trackingCancelModal')">&#10005;</button>
+      <h2>Cancel your return?</h2>
+      <p>Your Dasher is already on the way. Cancelling means the Dasher will not pick up your items. You can still return in store for free.</p>
+      <button class="cta-primary" style="background:#191919" onmouseover="this.style.background='#333'" onmouseout="this.style.background='#191919'" onclick="cancelReturn('trackingCancelModal')">Cancel return</button>
+      <button class="keep-link" onclick="closeModal('trackingCancelModal')">Keep return</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- SCREEN 7: RETURN COMPLETE (ORDER DETAILS) -->
+<!-- ========================================= -->
+<div id="screen7" class="screen">
+  <nav class="dd-nav">
+    <div class="dd-logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.071 8.409a6.09 6.09 0 0 0-5.396-3.228H.584A.589.589 0 0 0 .17 6.184L8.19 22.097a2.56 2.56 0 0 0 4.29.143l.001-.001 10.3-12.47a6.066 6.066 0 0 0 .29-1.36z"/></svg>
+      DOORDASH
+    </div>
+  </nav>
+
+  <div class="order-details-layout">
+    <!-- Header -->
+    <div class="order-header">
+      <div>
+        <h1>Order Complete</h1>
+        <div class="date">Sunday, March 15, 2026 at 2:28 PM</div>
+      </div>
+      <div class="store-logo">BEST<br>BUY</div>
+    </div>
+
+    <!-- Progress -->
+    <div class="order-progress">
+      <div class="progress-dot-order">&#x27A4;</div>
+      <div class="progress-line"></div>
+      <div class="progress-dot-order">&#x1F3EA;</div>
+      <div class="progress-line"></div>
+      <div class="progress-dot-order">&#x1F697;</div>
+      <div class="progress-line"></div>
+      <div class="progress-dot-order">&#x1F3E0;</div>
+    </div>
+    <p class="order-progress-label">Your order is complete. Enjoy!</p>
+
+    <!-- Return complete banner -->
+    <div class="return-banner complete">
+      <h3>&#10003; Return complete</h3>
+      <p>Refund of $159.65 issued to MasterCard ····6215</p>
+      <button class="banner-cta">View return details</button>
+    </div>
+
+    <!-- Return timeline -->
+    <div class="return-timeline">
+      <h3>Return timeline</h3>
+      <div class="timeline-step">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">Return requested</div>
+          <div class="timeline-time">Mar 15, 2:30 PM</div>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">Dasher picked up items</div>
+          <div class="timeline-time">Mar 15, 3:05 PM</div>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">Returned to Best Buy</div>
+          <div class="timeline-time">Mar 15, 3:42 PM</div>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">Refund issued</div>
+          <div class="timeline-time">Mar 15, 3:45 PM</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Download receipt -->
+    <p style="font-size:14px;margin-bottom:24px;cursor:pointer">&#x2B07; <strong>Download receipt</strong></p>
+
+    <!-- Items -->
+    <div style="margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--gray-200)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <div class="store-logo" style="width:36px;height:36px;font-size:8px;border-radius:6px">BEST<br>BUY</div>
+        <div>
+          <div style="font-size:15px;font-weight:600">Best Buy</div>
+          <div style="font-size:13px;color:var(--gray-500)">1 Item</div>
+        </div>
+      </div>
+      <div class="item-row" style="padding:8px 0">
+        <div class="item-img">&#x1F4BB;</div>
+        <div class="item-info">
+          <div class="item-name">1x Acer Chromebook 315 – 15.6" Full HD Laptop</div>
+          <div class="item-price">$149.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price breakdown -->
+    <div class="price-breakdown">
+      <div class="price-line"><span>Subtotal</span><span>$149.00</span></div>
+      <div class="price-line"><span>Estimated Tax</span><span>$15.64</span></div>
+      <div class="price-line strikethrough"><span>Delivery Fee</span><span><span class="original">$1.49</span>$0.00</span></div>
+      <div class="price-line strikethrough"><span>Service Fee</span><span><span class="original">$7.99</span>$0.00</span></div>
+      <div class="price-line"><span>Dasher Tip</span><span>$5.00</span></div>
+      <div class="price-line total"><span>Total</span><span>$169.64</span></div>
+      <div class="price-line refund"><span>Refund</span><span>–$159.65</span></div>
+      <div class="price-line fee"><span>Pickup Fee</span><span>$4.99</span></div>
+    </div>
+
+    <!-- Refund card -->
+    <div class="refund-card">
+      <h3>Refund Issued</h3>
+      <div class="refund-card-line"><span><strong>Refund Amount:</strong></span><span>$159.65</span></div>
+      <div class="refund-card-line">
+        <span><strong>Issued to:</strong></span>
+        <span style="display:flex;align-items:center;gap:8px">MasterCard ····6215 <span class="card-icon" style="display:inline-block"></span></span>
+      </div>
+      <div class="refund-card-line"><span><strong>Date issued:</strong></span><span>Mar 15, 2026</span></div>
+    </div>
+
+    <p class="refund-disclosure">If a DoorDash charge is pending on your statement, it will be removed within 24 hours. Charges will be refunded to your original payment method.</p>
+  </div>
+</div>
+
+<!-- ========================================= -->
+<!-- SCREEN 8: CANCELLATION MODAL              -->
+<!-- ========================================= -->
+<div id="screen8" class="screen">
+  <nav class="dd-nav">
+    <div class="dd-logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.071 8.409a6.09 6.09 0 0 0-5.396-3.228H.584A.589.589 0 0 0 .17 6.184L8.19 22.097a2.56 2.56 0 0 0 4.29.143l.001-.001 10.3-12.47a6.066 6.066 0 0 0 .29-1.36z"/></svg>
+      DOORDASH
+    </div>
+  </nav>
+
+  <!-- Dimmed tracking background -->
+  <div class="tracking-layout" style="opacity: 0.3; pointer-events: none;">
+    <div class="tracking-map">
+      <div class="map-placeholder">
+        <div class="map-grid"></div>
+        <div class="map-road h h1"></div>
+        <div class="map-road h h2"></div>
+        <div class="map-road v v1"></div>
+        <div class="map-road v v2"></div>
+      </div>
+    </div>
+    <div class="tracking-sidebar" style="padding: 32px 28px;">
+      <h2 class="tracking-heading">Dasher is heading to you</h2>
+      <p class="tracking-subtext">Arriving in 12–18 min</p>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay open" id="cancelModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+      <h2>Cancel your return?</h2>
+      <p>Your Dasher is already on the way. Cancelling means the Dasher will not pick up your items. You can still return in store for free.</p>
+      <button class="cta-primary" style="background:#191919" onmouseover="this.style.background='#333'" onmouseout="this.style.background='#191919'" onclick="cancelReturn('cancelModal')">Cancel return</button>
+      <button class="keep-link" onclick="closeModal()">Keep return</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+  // Screen navigation
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // Track selected return method
+  var selectedMethod = 'instore';
+
+  // Method card selection
+  function selectMethod(card) {
+    if (card.classList.contains('disabled')) return;
+    document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedMethod = card.getAttribute('data-method');
+  }
+
+  // Navigate from method selection to item selection
+  function goToItemSelection() {
+    var subtext = document.getElementById('itemSelectionSubtext');
+    if (selectedMethod === 'dasher') {
+      subtext.textContent = 'A Dasher will pick up and return these items for you';
+    } else {
+      subtext.textContent = 'You can return your items at any nearby Best Buy';
+    }
+    navigateTo('screenItems');
+  }
+
+  // Navigate from item selection to the appropriate checkout
+  function goToCheckout() {
+    // Gather selected items
+    var selectedCards = document.querySelectorAll('.item-select-card.selected');
+    var items = [];
+    selectedCards.forEach(function(card) {
+      items.push({
+        name: card.getAttribute('data-item-name'),
+        price: parseFloat(card.getAttribute('data-item-price')),
+        icon: card.getAttribute('data-item-icon')
+      });
+    });
+
+    // Build item row HTML
+    function buildItemRows(items) {
+      return items.map(function(item) {
+        return '<div class="item-row">'
+          + '<div class="item-img">' + item.icon + '</div>'
+          + '<div class="item-info">'
+          + '<div class="item-name">' + item.name + '</div>'
+          + '<div class="item-price">$' + item.price.toFixed(2) + '</div>'
+          + '</div></div>';
+      }).join('');
+    }
+
+    // Calculate totals
+    var subtotal = items.reduce(function(sum, i) { return sum + i.price; }, 0);
+    var taxRate = 0.105; // ~10.5% tax
+    var tax = Math.round(subtotal * taxRate * 100) / 100;
+    var pickupFee = 4.99;
+    var totalRefund = Math.round((subtotal + tax - pickupFee) * 100) / 100;
+    var totalRefundInstore = Math.round((subtotal + tax) * 100) / 100;
+    var itemCount = items.length;
+    var itemLabel = itemCount === 1 ? '1 item' : itemCount + ' items';
+    var itemRowsHtml = buildItemRows(items);
+
+    // Build refund line items
+    var refundItemsHtml = items.map(function(item) {
+      return '<div class="refund-line item-line">'
+        + '<span class="label">' + item.name + '</span>'
+        + '<span class="amount">$' + item.price.toFixed(2) + '</span>'
+        + '</div>';
+    }).join('');
+
+    // Populate In-Store Summary items and refund
+    document.getElementById('instoreItemsList').innerHTML = itemRowsHtml;
+    document.getElementById('instoreRefundItems').innerHTML = refundItemsHtml;
+    document.getElementById('instoreSubtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('instoreTax').textContent = '$' + tax.toFixed(2);
+    document.getElementById('instoreTotal').textContent = '$' + totalRefundInstore.toFixed(2);
+
+    // Populate Dx Checkout items and refund summary
+    document.getElementById('dxItemsHeader').textContent = 'Items for return (' + itemLabel + ')';
+    document.getElementById('dxItemsList').innerHTML = itemRowsHtml;
+    document.getElementById('dxRefundItems').innerHTML = refundItemsHtml;
+    document.getElementById('dxSubtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('dxTax').textContent = '$' + tax.toFixed(2);
+    document.getElementById('dxTotal').textContent = '$' + totalRefund.toFixed(2);
+
+    // Populate Tracking items
+    document.getElementById('trackingItemsHeader').textContent = 'Items being returned (' + itemLabel + ')';
+    document.getElementById('trackingItemsList').innerHTML = itemRowsHtml;
+
+    // Navigate
+    if (selectedMethod === 'dasher') {
+      navigateTo('screen5');
+    } else {
+      navigateTo('screenInstore');
+    }
+  }
+
+  // Item selection toggle
+  function toggleItemSelect(card) {
+    card.classList.toggle('selected');
+    // Enable/disable submit based on selection
+    var anySelected = document.querySelectorAll('.item-select-card.selected').length > 0;
+    document.getElementById('itemSubmitBtn').disabled = !anySelected;
+  }
+
+  // Generic navigation helper
+  function navigateTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.proto-nav button').forEach(b => {
+      if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(id)) {
+        b.classList.add('active');
+      }
+    });
+    window.scrollTo(0, 0);
+  }
+
+  // Collapsible toggle
+  function toggleCollapsible(el) {
+    el.classList.toggle('open');
+  }
+
+  // Char count
+  function updateCharCount(textarea) {
+    document.getElementById('charCount').textContent = textarea.value.length;
+  }
+
+  // Submit return simulation
+  function submitReturn() {
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      // Navigate to tracking
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen6').classList.add('active');
+      document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.proto-nav button')[2].classList.add('active');
+      window.scrollTo(0, 0);
+    }, 1500);
+  }
+
+  // Cancel return — close modal and navigate to method selection
+  function cancelReturn(modalId) {
+    closeModal(modalId);
+    navigateTo('screen4');
+  }
+
+  // Modal
+  function openModal(id) {
+    document.getElementById(id || 'cancelModal').classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id || 'cancelModal').classList.remove('open');
+  }
+
+  // Dasher marker animation (subtle drift)
+  let dasherPos = { x: 38, y: 42 };
+  let dasherTarget = { x: 24, y: 30 };
+  function animateDasher() {
+    const marker = document.getElementById('dasherMarker');
+    if (!marker) return;
+    const dx = (dasherTarget.x - dasherPos.x) * 0.003;
+    const dy = (dasherTarget.y - dasherPos.y) * 0.003;
+    dasherPos.x += dx + (Math.random() - 0.5) * 0.1;
+    dasherPos.y += dy + (Math.random() - 0.5) * 0.1;
+    marker.style.left = dasherPos.x + '%';
+    marker.style.top = dasherPos.y + '%';
+    requestAnimationFrame(animateDasher);
+  }
+  animateDasher();
+
+  // ===== ADDRESS AUTOCOMPLETE =====
+  var savedStreet = '176 Huron St';
+  var savedCity = 'Brooklyn, NY 11222';
+  var autocompleteInstance = null;
+
+  function openAddressEdit() {
+    document.getElementById('addressDisplay').style.display = 'none';
+    document.getElementById('addressEdit').style.display = 'block';
+    var input = document.getElementById('addressAutocomplete');
+    input.value = savedStreet + ', ' + savedCity;
+    input.focus();
+    input.select();
+  }
+
+  function cancelAddressEdit() {
+    document.getElementById('addressEdit').style.display = 'none';
+    document.getElementById('addressDisplay').style.display = 'flex';
+  }
+
+  function saveAddress() {
+    var input = document.getElementById('addressAutocomplete');
+    if (input.value.trim()) {
+      // Update display
+      document.getElementById('addressStreet').textContent = savedStreet;
+      document.getElementById('addressCity').textContent = savedCity;
+      // Also update tracking screen address
+      var trackingAddr = document.querySelector('.tracking-address .addr');
+      if (trackingAddr) trackingAddr.textContent = savedStreet + ', ' + savedCity;
+    }
+    document.getElementById('addressEdit').style.display = 'none';
+    document.getElementById('addressDisplay').style.display = 'flex';
+  }
+
+  function initAutocomplete() {
+    var input = document.getElementById('addressAutocomplete');
+    autocompleteInstance = new google.maps.places.Autocomplete(input, {
+      types: ['address'],
+      componentRestrictions: { country: 'us' },
+      fields: ['address_components', 'formatted_address', 'geometry']
+    });
+
+    autocompleteInstance.addListener('place_changed', function() {
+      var place = autocompleteInstance.getPlace();
+      if (!place.address_components) return;
+
+      var streetNumber = '';
+      var route = '';
+      var city = '';
+      var state = '';
+      var zip = '';
+
+      place.address_components.forEach(function(c) {
+        var types = c.types;
+        if (types.includes('street_number')) streetNumber = c.long_name;
+        if (types.includes('route')) route = c.short_name;
+        if (types.includes('locality')) city = c.long_name;
+        if (types.includes('administrative_area_level_1')) state = c.short_name;
+        if (types.includes('postal_code')) zip = c.long_name;
+      });
+
+      savedStreet = (streetNumber + ' ' + route).trim();
+      savedCity = [city, state, zip].filter(Boolean).join(', ');
+
+      // Auto-save on selection
+      document.getElementById('addressStreet').textContent = savedStreet;
+      document.getElementById('addressCity').textContent = savedCity;
+      var trackingAddr = document.querySelector('.tracking-address .addr');
+      if (trackingAddr) trackingAddr.textContent = savedStreet + ', ' + savedCity;
+
+      document.getElementById('addressEdit').style.display = 'none';
+      document.getElementById('addressDisplay').style.display = 'flex';
+    });
+  }
+</script>
+
+<!-- Google Maps Places API -->
+<script>
+  // Load Google Maps with Places library
+  // Replace YOUR_API_KEY with a valid Google Maps API key
+  (function() {
+    var apiKey = new URLSearchParams(window.location.search).get('gmaps_key') || '';
+    if (!apiKey) {
+      console.warn('Google Maps API key not provided. Pass it as ?gmaps_key=YOUR_KEY in the URL. Address autocomplete will be disabled.');
+      // Wire up a basic fallback: manual text entry that saves directly
+      document.getElementById('addressAutocomplete').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var val = this.value.trim();
+          if (val) {
+            var parts = val.split(',').map(function(s) { return s.trim(); });
+            savedStreet = parts[0] || val;
+            savedCity = parts.slice(1).join(', ') || '';
+            saveAddress();
+          }
+        }
+      });
+      return;
+    }
+    var script = document.createElement('script');
+    script.src = 'https://maps.googleapis.com/maps/api/js?key=' + apiKey + '&libraries=places&callback=initAutocomplete';
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
